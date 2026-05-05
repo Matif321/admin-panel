@@ -8,20 +8,20 @@ exports.getProducts = async (req, res, next) => {
     // 1. Filtering & Search Setup
     const keyword = req.query.keyword
       ? {
-          name: {
-            $regex: req.query.keyword,
-            $options: 'i', // Case insensitive
-          },
-        }
+        name: {
+          $regex: req.query.keyword,
+          $options: 'i', // Case insensitive
+        },
+      }
       : {};
 
     // 2. Extra Filters (Category, Price Range)
     const filters = { ...keyword };
-    
+
     if (req.query.category) {
       filters.category = req.query.category;
     }
-    
+
     if (req.query.minPrice || req.query.maxPrice) {
       filters.price = {};
       if (req.query.minPrice) filters.price.$gte = Number(req.query.minPrice);
@@ -138,7 +138,7 @@ exports.updateProduct = async (req, res, next) => {
   } catch (error) {
     // Check if it's a cast error
     if (error.name === 'CastError') {
-       return res.status(400).json({ success: false, message: 'Invalid product ID' });
+      return res.status(400).json({ success: false, message: 'Invalid product ID' });
     }
     res.status(500).json({
       success: false,
@@ -175,3 +175,6 @@ exports.deleteProduct = async (req, res, next) => {
     });
   }
 };
+
+
+

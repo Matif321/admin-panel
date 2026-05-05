@@ -28,10 +28,10 @@ const sendTokenResponse = (user, statusCode, res) => {
       success: true,
       message: 'Access granted',
       data: {
-         id: user._id, 
-         name: user.name, 
-         email: user.email, 
-         role: user.role
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
       }
     });
 };
