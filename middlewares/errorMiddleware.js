@@ -1,34 +1,42 @@
 const ErrorResponse = require('../utils/errorHandler');
+const formatResponse = require('../utils/responseFormatter');
 
-const errorHandler = (err, req, res, next) => {
+const errorMiddleware = (err, req, res, next) => {
   let error = { ...err };
   error.message = err.message;
 
-  // Log to console for dev
-  console.log(err);
+  // Log error to console for dev
+  console.error(`[Error]: ${err.stack?.split('\n')[0]}`);
 
-  // Mongoose bad ObjectId
+  // Mongoose bad ObjectId (CastError)
   if (err.name === 'CastError') {
-    const message = `Resource not found. Invalid: ${err.path}`;
+    const message = `Resource not found. Invalid ID: ${err.value}`;
     error = new ErrorResponse(message, 404);
   }
 
   // Mongoose duplicate key
   if (err.code === 11000) {
-    const message = 'Duplicate field value entered';
+    const field = Object.keys(err.keyValue)[0];
+    const message = `Duplicate value entered for field: ${field}`;
     error = new ErrorResponse(message, 400);
   }
 
   // Mongoose validation error
   if (err.name === 'ValidationError') {
-    const message = Object.values(err.errors).map((val) => val.message);
+    const message = Object.values(err.errors).map((val) => val.message).join(', ');
     error = new ErrorResponse(message, 400);
   }
 
-  res.status(error.statusCode || 500).json({
-    success: false,
-    message: error.message || 'Server Error',
-  });
+  // Multer File Upload Error
+  if (err.name === 'MulterError') {
+    const message = `File upload error: ${err.message}`;
+    error = new ErrorResponse(message, 400);
+  }
+
+  const statusCode = error.statusCode || 500;
+  const message = error.message || 'Internal Server Error';
+
+  return formatResponse(res, statusCode, false, message, process.env.NODE_ENV === 'development' ? err.stack : null);
 };
 
-module.exports = errorHandler;
+module.exports = errorMiddleware;

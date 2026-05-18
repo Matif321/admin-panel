@@ -7,16 +7,19 @@ const {
   deleteProduct,
 } = require('../controllers/productController');
 const { protect, admin } = require('../middlewares/authMiddleware');
+const upload = require('../middlewares/uploadMiddleware');
 
 const router = express.Router();
 
 router.route('/')
   .get(getProducts)
-  .post(protect, admin, createProduct);
+  // Use upload.single('productImage') to handle the form-data file
+  .post(protect, admin, upload.single('productImage'), createProduct);
 
 router.route('/:id')
   .get(getProduct)
-  .put(protect, admin, updateProduct)
+  // Use upload.single('productImage') to allow replacing the image
+  .put(protect, admin, upload.single('productImage'), updateProduct)
   .delete(protect, admin, deleteProduct);
 
 module.exports = router;

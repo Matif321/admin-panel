@@ -2,6 +2,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const morgan = require('morgan');
+const path = require('path');
 const connectDB = require('./config/db');
 
 // Load environment variables
@@ -20,6 +21,13 @@ app.use(cors({ origin: true, credentials: true })); // Allows secure cookie tran
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev')); // HTTP request logger
 }
+
+// Custom Logger Middleware
+const loggerMiddleware = require('./middlewares/loggerMiddleware');
+app.use(loggerMiddleware);
+
+// Expose uploads directory statically so images can be accessed via URL
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Route files
 const authRoutes = require('./routes/authRoutes');
@@ -44,6 +52,15 @@ app.use('/api', profileRoutes);
 
 app.get('/', (req, res) => {
   res.send('API is running...');
+});
+
+// API Status Health Check
+app.get('/api/status', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'API is running smoothly',
+    timestamp: new Date().toISOString()
+  });
 });
 
 // Error handling middleware

@@ -1,0 +1,138 @@
+# Product API Postman Testing Guide
+
+This guide provides everything you need to test the Product APIs using Postman.
+
+## 1. Create a Product (With Image Upload)
+- **Method:** POST
+- **URL:** `http://localhost:5000/api/products`
+- **Headers:** 
+  - `Authorization`: `Bearer <YOUR_ADMIN_JWT_TOKEN>`
+- **Body:** Select `form-data`
+- **Fields:**
+  - `name`: (Text) `Glow Serum`
+  - `category`: (Text) `Skincare` (Must be one of: Eyes Products, Lip Products, Face Products, Skincare, Herbal Wellness)
+  - `price`: (Text) `1500`
+  - `originalPrice`: (Text) `2000`
+  - `stockQuantity`: (Text) `50`
+  - `finish`: (Text) `Dewy`
+  - `skinType`: (Text) `All Skin Types`
+  - `benefits`: (Text) `Hydrates and gives a glowing look`
+  - `howToUse`: (Text) `Apply 2 drops after washing face`
+  - `description`: (Text) `The best glowing serum in the market.`
+  - `productImage`: (File) -> Select an image from your computer
+
+**Expected Response (201 Created):**
+```json
+{
+    "success": true,
+    "message": "Product created successfully",
+    "data": {
+        "name": "Glow Serum",
+        "category": "Skincare",
+        "price": 1500,
+        ...
+        "productImage": "/uploads/products/productImage-168...jpg",
+        "status": "In Stock"
+    }
+}
+```
+
+---
+
+## 2. Get All Products (With Search, Filter, Pagination)
+- **Method:** GET
+- **URL:** `http://localhost:5000/api/products?page=1&limit=5&category=Skincare&keyword=Glow&sort=-createdAt`
+- **Headers:** None required
+
+**Expected Response (200 OK):**
+```json
+{
+    "success": true,
+    "message": "Products fetched successfully",
+    "data": {
+        "products": [ ... ],
+        "page": 1,
+        "pages": 1,
+        "total": 1
+    }
+}
+```
+
+---
+
+## 3. Get Single Product
+- **Method:** GET
+- **URL:** `http://localhost:5000/api/products/:id` (Replace `:id` with a real product ID)
+- **Headers:** None required
+
+**Expected Response (200 OK):**
+```json
+{
+    "success": true,
+    "message": "Product retrieved successfully",
+    "data": {
+        "_id": "64b...",
+        "name": "Glow Serum",
+        ...
+    }
+}
+```
+
+---
+
+## 4. Update a Product
+- **Method:** PUT
+- **URL:** `http://localhost:5000/api/products/:id`
+- **Headers:** 
+  - `Authorization`: `Bearer <YOUR_ADMIN_JWT_TOKEN>`
+- **Body:** Select `form-data`
+- **Fields:**
+  - `price`: (Text) `1400`
+  - `stockQuantity`: (Text) `0`
+  - `productImage`: (File) -> Optional, only if you want to replace the image.
+
+**Expected Response (200 OK):**
+```json
+{
+    "success": true,
+    "message": "Product updated successfully",
+    "data": {
+        "price": 1400,
+        "stockQuantity": 0,
+        "status": "Out of Stock"
+    }
+}
+```
+
+---
+
+## 5. Delete a Product
+- **Method:** DELETE
+- **URL:** `http://localhost:5000/api/products/:id`
+- **Headers:** 
+  - `Authorization`: `Bearer <YOUR_ADMIN_JWT_TOKEN>`
+
+**Expected Response (200 OK):**
+```json
+{
+    "success": true,
+    "message": "Product deleted successfully",
+    "data": {}
+}
+```
+
+---
+
+## 6. Server Health Check
+- **Method:** GET
+- **URL:** `http://localhost:5000/api/status`
+- **Headers:** None required
+
+**Expected Response (200 OK):**
+```json
+{
+    "success": true,
+    "message": "API is running smoothly",
+    "timestamp": "2026-05-18T10:00:00.000Z"
+}
+```

@@ -41,22 +41,20 @@ Located in: `controllers/authController.js`
 Located in: `controllers/productController.js`
 
 *   **GET /api/products**
-    *   **Logic (Pagination & Search):** Notice how we build the `filters` object dynamically. If `req.query.keyword` exists, we attach a Regex search to `filters`. If `req.query.minPrice` exists, we use MongoDB aggregation operators like `$gte` and `$lte`. Finally, `.skip()` and `.limit()` are used for Pagination!
+    *   **Logic (Pagination & Search):** We build the `filters` object dynamically. If `req.query.keyword` exists, we attach a Regex search to `filters`. If `req.query.category` is provided (e.g., 'Skincare'), it filters strictly. We also support price filtering (`minPrice`, `maxPrice`) and sorting (`sort=-createdAt`). Finally, `.skip()` and `.limit()` are used for Pagination!
     *   **Why?** If you have 100,000 products, running `Product.find()` crashes your server out of memory. Pagination is strictly required.
 
 *   **POST /api/products**
-    *   **Logic:** Directly pulls the request body and dumps it into `Product.create()`.
-    *   **Sample Body:** 
-        ```json
-        {
-          "name": "Sony Headphones",
-          "description": "Noise cancelling",
-          "category": "64bcdef...", 
-          "price": 299.99,
-          "stock": 50
-        }
-        ```
-    *   **Note:** The schema has a `pre('save')` hook. If `stock === 0`, it magically switches `status` to `Out of Stock`.
+    *   **Logic:** Uses Multer `uploadMiddleware` to accept `multipart/form-data`. The image file is saved locally to `/uploads/products`, and the URL is saved to `productImage`. The rest of the form data maps directly to the Product schema.
+    *   **Sample Form-Data Payload:** 
+        - `name`: "Glow Serum"
+        - `category`: "Skincare" (Enum: Eyes Products, Lip Products, Face Products, Skincare, Herbal Wellness)
+        - `price`: 1500
+        - `originalPrice`: 2000
+        - `stockQuantity`: 50
+        - `description`: "Best serum for glowing skin"
+        - `productImage`: [File]
+    *   **Note:** The schema has a `pre('save')` hook. If `stockQuantity <= 0`, it magically switches `status` to `Out of Stock`.
 
 ### 3. Category APIs
 Located in: `controllers/categoryController.js`
